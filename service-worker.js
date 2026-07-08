@@ -1,6 +1,6 @@
 "use strict";
 
-var CACHE_NAME = "camino33-v1";
+var CACHE_NAME = "camino33-v2";
 var FONT_CACHE_NAME = "camino33-fonts-v1";
 
 var ARCHIVOS_ESTATICOS = [
