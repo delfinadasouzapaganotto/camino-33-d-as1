@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi camino de 33 días</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#8FB9D8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="33 días">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23E2EEF7'/%3E%3Cpath d='M50 82C26 63 12 47 12 31C12 15 24 6 37 10C43 12 47 16 50 21C53 16 57 12 63 10C76 6 88 15 88 31C88 47 74 63 50 82Z' fill='%23F0A8C0'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --crema:#F5F9FC;
+    --papel:#FFFFFF;
+    --salvia:#8FB9D8;
+    --salvia-oscuro:#41607A;
+    --salvia-suave:#E2EEF7;
+    --durazno:#F0A8C0;
+    --durazno-suave:#FBE7EF;
+    --dorado:#D9A84E;
+    --tinta:#3E4C59;
+    --tinta-suave:#7D8B98;
+    --radio:18px;
+    --sombra:0 6px 24px rgba(68,84,74,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:'Nunito Sans',system-ui,sans-serif;
+    background:var(--crema);
+    color:var(--tinta);
+    min-height:100vh;
+    font-size:17px;
+    line-height:1.5;
+  }
+  .contenedor{max-width:680px;margin:0 auto;padding:28px 18px 80px}
+
+  /* ---------- Encabezado ---------- */
+  header{text-align:center;margin-bottom:26px}
+  .eyebrow{
+    font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--salvia);margin-bottom:8px;
+  }
+  h1{
+    font-family:'Cormorant Garamond',serif;font-weight:600;
+    font-size:clamp(30px,6vw,40px);color:var(--salvia-oscuro);line-height:1.15;
+  }
+  .subtitulo{color:var(--tinta-suave);margin-top:6px;font-size:15px}
+
+  /* ---------- Frase de hoy ---------- */
+  .frase-hoy{
+    background:var(--papel);border-radius:var(--radio);box-shadow:var(--sombra);
+    padding:22px 24px;margin:22px 0 18px;text-align:center;position:relative;
+    border-top:4px solid var(--durazno);
+  }
+  .frase-hoy .dia-label{
+    font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--durazno);margin-bottom:8px;
+  }
+  .frase-hoy p{
+    font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;
+    font-size:clamp(20px,4.5vw,25px);color:var(--salvia-oscuro);line-height:1.35;
+  }
+
+  /* ---------- Progreso ---------- */
+  .panel-progreso{
+    display:flex;align-items:center;gap:16px;background:var(--papel);
+    border-radius:var(--radio);box-shadow:var(--sombra);padding:16px 20px;margin-bottom:26px;
+  }
+  .estrellas-contador{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .estrellas-contador .num{font-weight:800;font-size:22px;color:var(--salvia-oscuro)}
+  .estrellas-contador .icono{font-size:22px}
+  .barra-wrap{flex:1}
+  .barra-info{display:flex;justify-content:space-between;font-size:13px;color:var(--tinta-suave);margin-bottom:6px;font-weight:600}
+  .barra{height:10px;background:var(--salvia-suave);border-radius:99px;overflow:hidden}
+  .barra-fill{height:100%;background:linear-gradient(90deg,var(--salvia),#F0A8C0);border-radius:99px;width:0%;transition:width .5s ease}
+
+  /* ---------- Semanas ---------- */
+  .semana{margin-bottom:22px}
+  .semana-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:0 2px}
+  .semana-head h2{
+    font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--salvia);
+  }
+  .semana-linea{flex:1;height:1px;background:var(--salvia-suave)}
+  .estrella-semana{font-size:22px;filter:grayscale(1);opacity:.28;transition:filter .4s,opacity .4s}
+  .estrella-semana.ganada{filter:none;opacity:1;animation:pop .6s ease}
+  @keyframes pop{
+    0%{transform:scale(.3) rotate(-20deg)}
+    60%{transform:scale(1.35) rotate(8deg)}
+    100%{transform:scale(1) rotate(0)}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .estrella-semana.ganada{animation:none}
+    *{transition:none !important}
+  }
+
+  .dias-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+  .dia{
+    background:var(--papel);border:1.5px solid var(--salvia-suave);border-radius:14px;
+    padding:9px 4px 8px;cursor:pointer;text-align:center;
+    transition:transform .15s,border-color .2s,background .3s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .dia:hover{transform:translateY(-2px);border-color:var(--salvia)}
+  .dia:focus-visible{outline:3px solid var(--durazno);outline-offset:2px}
+  .dia .numero{font-weight:800;font-size:17px;color:var(--salvia-oscuro)}
+  .dia .puntos{display:flex;justify-content:center;gap:3px;margin-top:6px}
+  .punto{width:7px;height:7px;border-radius:50%;background:var(--salvia-suave);transition:background .25s}
+  .punto.on{background:var(--salvia)}
+  .dia .animo{font-size:12px;margin-top:4px;min-height:15px;line-height:1}
+  .dia.completo{background:var(--salvia-suave);border-color:var(--salvia)}
+  .dia.completo .numero{color:var(--salvia-oscuro)}
+
+  /* ---------- Detalle del día (modal) ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(60,70,63,.45);display:none;
+    align-items:flex-end;justify-content:center;z-index:50;padding:0;
+  }
+  .overlay.abierto{display:flex}
+  .hoja{
+    background:var(--papel);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;
+    border-radius:26px 26px 0 0;padding:26px 24px 34px;position:relative;
+    box-shadow:0 -8px 40px rgba(0,0,0,.18);
+  }
+  @media (min-width:600px){
+    .overlay{align-items:center;padding:24px}
+    .hoja{border-radius:26px;padding:32px 34px}
+  }
+  .cerrar{
+    position:absolute;top:14px;right:16px;background:var(--salvia-suave);border:none;
+    width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--salvia-oscuro);
+    font-weight:800;
+  }
+  .cerrar:focus-visible{outline:3px solid var(--durazno)}
+  .hoja .dia-titulo{
+    font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--durazno);text-align:center;margin-bottom:6px;
+  }
+  .hoja .frase{
+    font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;
+    font-size:22px;color:var(--salvia-oscuro);text-align:center;line-height:1.4;
+    padding:0 6px;margin-bottom:22px;
+  }
+  .seccion-label{
+    font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--salvia);margin:20px 0 10px;
+  }
+  .habito{
+    display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+    background:var(--crema);border:1.5px solid var(--salvia-suave);border-radius:14px;
+    padding:14px 16px;margin-bottom:10px;cursor:pointer;font-family:inherit;font-size:17px;
+    color:var(--tinta);transition:background .2s,border-color .2s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .habito:focus-visible{outline:3px solid var(--durazno);outline-offset:2px}
+  .habito .check{
+    width:28px;height:28px;border-radius:50%;border:2px solid var(--salvia);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    font-size:15px;color:#fff;background:transparent;transition:background .2s;
+    font-weight:800;
+  }
+  .habito.hecho{background:var(--salvia-suave);border-color:var(--salvia)}
+  .habito.hecho .check{background:var(--salvia)}
+  .habito .emoji{font-size:22px}
+  .habito .texto{font-weight:600}
+
+  .animos{display:flex;gap:10px;justify-content:center}
+  .animo-btn{
+    font-size:28px;background:var(--crema);border:2px solid transparent;border-radius:14px;
+    width:56px;height:56px;cursor:pointer;transition:border-color .2s,background .2s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .animo-btn:focus-visible{outline:3px solid var(--durazno)}
+  .animo-btn.elegido{border-color:var(--durazno);background:var(--durazno-suave)}
+
+  textarea{
+    width:100%;min-height:110px;border:1.5px solid var(--salvia-suave);border-radius:14px;
+    padding:14px;font-family:inherit;font-size:16px;color:var(--tinta);background:var(--crema);
+    resize:vertical;
+  }
+  textarea:focus{outline:3px solid var(--durazno);border-color:var(--durazno)}
+  .guardado{
+    text-align:center;font-size:13px;color:var(--tinta-suave);margin-top:14px;min-height:18px;
+    font-weight:600;
+  }
+
+  .dedicatoria{
+    background:linear-gradient(135deg,var(--salvia-suave),var(--durazno-suave));
+    border-radius:var(--radio);padding:26px 24px;text-align:center;margin-top:34px;
+    box-shadow:var(--sombra);
+  }
+  .dedicatoria p{
+    font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;
+    font-size:clamp(19px,4.5vw,23px);color:var(--salvia-oscuro);line-height:1.45;
+  }
+  .dedicatoria .firma{
+    font-family:'Nunito Sans',sans-serif;font-style:normal;font-weight:800;
+    font-size:15px;color:var(--durazno);margin-top:10px;letter-spacing:.06em;
+  }
+  footer{text-align:center;margin-top:22px;color:var(--tinta-suave);font-size:14px}
+  footer .corazon{color:var(--durazno)}
+</style>
+</head>
+<body>
+<div class="contenedor">
+
+  <header>
+    <div class="eyebrow">Un día a la vez</div>
+    <h1>Mi camino de 33 días</h1>
+    <p class="subtitulo">Tres hábitos, un ratito para vos, cada día.</p>
+  </header>
+
+  <section class="frase-hoy" aria-live="polite">
+    <div class="dia-label" id="fraseHoyLabel">Día 1</div>
+    <p id="fraseHoyTexto">Hoy empieza algo hermoso. Un paso alcanza.</p>
+  </section>
+
+  <section class="panel-progreso">
+    <div class="estrellas-contador" title="Estrellas ganadas">
+      <span class="icono">⭐</span>
+      <span class="num"><span id="numEstrellas">0</span>/5</span>
+    </div>
+    <div class="barra-wrap">
+      <div class="barra-info"><span>Días completos</span><span id="diasCompletos">0 de 33</span></div>
+      <div class="barra"><div class="barra-fill" id="barraFill"></div></div>
+    </div>
+  </section>
+
+  <main id="calendario"></main>
+
+  <section class="dedicatoria">
+    <p>Este calendario lo hice yo, especialmente para vos,<br>porque te quiero mucho y creo en vos. 💙🩷</p>
+    <div class="firma">— Delfi</div>
+  </section>
+
+  <footer>Hecho con <span class="corazon">♥</span> para mamá</footer>
+</div>
+
+<!-- Detalle del día -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="hojaTitulo">
+  <div class="hoja">
+    <button class="cerrar" id="btnCerrar" aria-label="Cerrar">✕</button>
+    <div class="dia-titulo" id="hojaTitulo">Día 1</div>
+    <p class="frase" id="hojaFrase"></p>
+
+    <div class="seccion-label">Mis hábitos de hoy</div>
+    <button class="habito" data-h="0" type="button">
+      <span class="check" aria-hidden="true">✓</span>
+      <span class="emoji" aria-hidden="true">🥗</span>
+      <span class="texto">Alimentación saludable</span>
+    </button>
+    <button class="habito" data-h="1" type="button">
+      <span class="check" aria-hidden="true">✓</span>
+      <span class="emoji" aria-hidden="true">🏃‍♀️</span>
+      <span class="texto">1 hora de ejercicio</span>
+    </button>
+    <button class="habito" data-h="2" type="button">
+      <span class="check" aria-hidden="true">✓</span>
+      <span class="emoji" aria-hidden="true">🧘‍♀️</span>
+      <span class="texto">Meditación</span>
+    </button>
+
+    <div class="seccion-label">¿Cómo te sentiste hoy?</div>
+    <div class="animos" role="group" aria-label="Estado de ánimo">
+      <button class="animo-btn" data-m="0" aria-label="Muy bien">😄</button>
+      <button class="animo-btn" data-m="1" aria-label="Bien">🙂</button>
+      <button class="animo-btn" data-m="2" aria-label="Más o menos">😐</button>
+      <button class="animo-btn" data-m="3" aria-label="Día difícil">😔</button>
+    </div>
+
+    <div class="seccion-label">Mi diario</div>
+    <textarea id="nota" placeholder="Escribí lo que quieras: cómo te fue, qué te costó, qué te hizo bien..."></textarea>
+
+    <div class="guardado" id="msgGuardado"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var TOTAL = 33;
+  var MOODS = ["😄","🙂","😐","😔"];
+  var FRASES = [
+    "Hoy empieza algo hermoso. Un paso alcanza.",
+    "No tenés que ser perfecta, solo constante.",
+    "Cada elección pequeña te acerca a la mujer que querés ser.",
+    "Dios no te pide resultados: te acompaña en el camino.",
+    "Tu cuerpo es tu casa. Hoy, cuidala con cariño.",
+    "Los días difíciles también suman. Seguí.",
+    "¡Primera semana! Mirá todo lo que sos capaz.",
+    "El descanso también es parte del progreso.",
+    "Hoy elegí quererte un poquito más.",
+    "La voluntad no se tiene: se entrena, día a día.",
+    "«Todo lo puedo en Cristo que me fortalece» (Flp 4,13).",
+    "Si hoy cuesta, hacelo despacio. Pero hacelo.",
+    "Sos más fuerte que cualquier tentación pasajera.",
+    "Dos semanas. Esto ya es un hábito naciendo.",
+    "No te sueltes la mano: la mitad está cerquita.",
+    "Agradecé hoy tres cosas. La gratitud hace bien.",
+    "Ya pasaste la mitad. Lo estás haciendo de verdad.",
+    "Un antojo dura minutos; tu orgullo, todo el día.",
+    "Caminá, respirá, rezá: todo cuenta.",
+    "No mires cuánto falta. Mirá cuánto avanzaste.",
+    "Tres semanas. Tu constancia ya habla por vos.",
+    "Tratate hoy como tratarías a tu mejor amiga.",
+    "«No temas, porque yo estoy contigo» (Is 41,10).",
+    "El progreso silencioso también es progreso.",
+    "Cada día que cumplís, te elegís a vos.",
+    "Esto lo estás logrando con tu esfuerzo. Reconocelo.",
+    "Un tropiezo no borra todo el camino andado.",
+    "¡Cuatro semanas! Sos pura constancia.",
+    "La meta está cerca: caminala con alegría.",
+    "Tu ejemplo inspira a quienes te amamos.",
+    "Penúltimos pasos: saboreá lo que construiste.",
+    "Mañana termina el desafío, pero el hábito queda.",
+    "Día 33: lo lograste. Este calendario lo hice porque te quiero mucho. — Delfi 💙🩷"
+  ];
+
+  // Semanas: índices de días (1..33)
+  var SEMANAS = [
+    {nombre:"Semana 1", dias:[1,2,3,4,5,6,7]},
+    {nombre:"Semana 2", dias:[8,9,10,11,12,13,14]},
+    {nombre:"Semana 3", dias:[15,16,17,18,19,20,21]},
+    {nombre:"Semana 4", dias:[22,23,24,25,26,27,28]},
+    {nombre:"Recta final", dias:[29,30,31,32,33]}
+  ];
+
+  /* ---------- Estado + guardado ---------- */
+  var KEY = "camino33_mama";
+  var memoria = null; // respaldo si el navegador no permite guardar
+
+  function cargar(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw) return JSON.parse(raw);
+    }catch(e){}
+    return memoria || { dias:{} };
+  }
+  function guardar(st){
+    memoria = st;
+    try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){}
+  }
+
+  var estado = cargar();
+  var estrellasPrevias = contarEstrellas();
+
+  function datosDia(n){
+    if(!estado.dias[n]) estado.dias[n] = { h:[false,false,false], m:null, nota:"" };
+    return estado.dias[n];
+  }
+  function diaCompleto(n){
+    var d = estado.dias[n];
+    return !!(d && d.h[0] && d.h[1] && d.h[2]);
+  }
+  function semanaCompleta(sem){
+    return sem.dias.every(diaCompleto);
+  }
+  function contarEstrellas(){
+    return SEMANAS.filter(semanaCompleta).length;
+  }
+  function contarDiasCompletos(){
+    var c = 0;
+    for(var i=1;i<=TOTAL;i++) if(diaCompleto(i)) c++;
+    return c;
+  }
+  function diaActual(){
+    for(var i=1;i<=TOTAL;i++) if(!diaCompleto(i)) return i;
+    return TOTAL;
+  }
+
+  /* ---------- Render del calendario ---------- */
+  var cal = document.getElementById("calendario");
+
+  function render(){
+    cal.innerHTML = "";
+    SEMANAS.forEach(function(sem, si){
+      var sec = document.createElement("section");
+      sec.className = "semana";
+
+      var head = document.createElement("div");
+      head.className = "semana-head";
+      var completa = semanaCompleta(sem);
+      head.innerHTML =
+        '<h2>'+sem.nombre+'</h2><div class="semana-linea"></div>'+
+        '<span class="estrella-semana'+(completa?' ganada':'')+'" title="'+(completa?'¡Semana completa!':'Completá los '+sem.dias.length+' días para ganar la estrella')+'">⭐</span>';
+      sec.appendChild(head);
+
+      var grid = document.createElement("div");
+      grid.className = "dias-grid";
+      sem.dias.forEach(function(n){
+        var d = estado.dias[n] || {h:[false,false,false], m:null};
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dia" + (diaCompleto(n) ? " completo" : "");
+        btn.setAttribute("aria-label", "Día "+n);
+        btn.innerHTML =
+          '<div class="numero">'+n+'</div>'+
+          '<div class="puntos">'+
+            '<span class="punto'+(d.h[0]?' on':'')+'"></span>'+
+            '<span class="punto'+(d.h[1]?' on':'')+'"></span>'+
+            '<span class="punto'+(d.h[2]?' on':'')+'"></span>'+
+          '</div>'+
+          '<div class="animo">'+(d.m!==null && d.m!==undefined ? MOODS[d.m] : "")+'</div>';
+        btn.addEventListener("click", function(){ abrir(n); });
+        grid.appendChild(btn);
+      });
+      sec.appendChild(grid);
+      cal.appendChild(sec);
+    });
+
+    // Progreso
+    var comp = contarDiasCompletos();
+    document.getElementById("diasCompletos").textContent = comp + " de 33";
+    document.getElementById("barraFill").style.width = (comp/TOTAL*100) + "%";
+    document.getElementById("numEstrellas").textContent = contarEstrellas();
+
+    // Frase destacada del día actual
+    var hoy = diaActual();
+    document.getElementById("fraseHoyLabel").textContent = "Día " + hoy;
+    document.getElementById("fraseHoyTexto").textContent = FRASES[hoy-1];
+  }
+
+  /* ---------- Modal ---------- */
+  var overlay = document.getElementById("overlay");
+  var hojaTitulo = document.getElementById("hojaTitulo");
+  var hojaFrase = document.getElementById("hojaFrase");
+  var nota = document.getElementById("nota");
+  var msg = document.getElementById("msgGuardado");
+  var habitos = Array.prototype.slice.call(document.querySelectorAll(".habito"));
+  var animos = Array.prototype.slice.call(document.querySelectorAll(".animo-btn"));
+  var diaAbierto = null;
+  var msgTimer = null;
+
+  function mostrarGuardado(){
+    msg.textContent = "Guardado ✓";
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(function(){ msg.textContent = ""; }, 1500);
+  }
+
+  function pintarModal(){
+    var d = datosDia(diaAbierto);
+    habitos.forEach(function(b,i){
+      b.classList.toggle("hecho", !!d.h[i]);
+      b.setAttribute("aria-pressed", d.h[i] ? "true" : "false");
+    });
+    animos.forEach(function(b,i){
+      b.classList.toggle("elegido", d.m === i);
+    });
+    nota.value = d.nota || "";
+  }
+
+  function abrir(n){
+    diaAbierto = n;
+    hojaTitulo.textContent = "Día " + n;
+    hojaFrase.textContent = FRASES[n-1];
+    pintarModal();
+    msg.textContent = "";
+    overlay.classList.add("abierto");
+    document.body.style.overflow = "hidden";
+  }
+
+  function cerrar(){
+    overlay.classList.remove("abierto");
+    document.body.style.overflow = "";
+    diaAbierto = null;
+    render();
+    // Aviso si ganó una estrella nueva
+    var ahora = contarEstrellas();
+    if(ahora > estrellasPrevias){
+      estrellasPrevias = ahora;
+    }
+  }
+
+  habitos.forEach(function(b,i){
+    b.addEventListener("click", function(){
+      if(diaAbierto === null) return;
+      var d = datosDia(diaAbierto);
+      d.h[i] = !d.h[i];
+      guardar(estado);
+      pintarModal();
+      mostrarGuardado();
+    });
+  });
+
+  animos.forEach(function(b,i){
+    b.addEventListener("click", function(){
+      if(diaAbierto === null) return;
+      var d = datosDia(diaAbierto);
+      d.m = (d.m === i) ? null : i;
+      guardar(estado);
+      pintarModal();
+      mostrarGuardado();
+    });
+  });
+
+  var notaTimer = null;
+  nota.addEventListener("input", function(){
+    if(diaAbierto === null) return;
+    var d = datosDia(diaAbierto);
+    d.nota = nota.value;
+    clearTimeout(notaTimer);
+    notaTimer = setTimeout(function(){
+      guardar(estado);
+      mostrarGuardado();
+    }, 500);
+  });
+
+  document.getElementById("btnCerrar").addEventListener("click", cerrar);
+  overlay.addEventListener("click", function(e){
+    if(e.target === overlay) cerrar();
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && overlay.classList.contains("abierto")) cerrar();
+  });
+
+  render();
+})();
+</script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("service-worker.js").catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>
